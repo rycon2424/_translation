@@ -1,0 +1,9 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# Original game files (restore.bat copies these back)
+backup/
+
+# Patched game files written by apply.bat; rebuilt from translations/
+patch/
