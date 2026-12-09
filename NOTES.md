@@ -47,3 +47,43 @@ Yet the game shows all of these in Russian -> the server sends them. Needs the m
 2. Translate the collected table.
 3. Change main.swf so it shows our English for those server texts (local file name where one
    exists, otherwise the collected table).
+
+## Progress at end of session 2026-12-09
+- Tier 1 (names, short labels): 100% done. Tier 2 (gameplay texts): 100% done.
+- Tier 3 (long lore): batches up to 0310 imported and saved = 1,295 / 4,982 texts,
+  986,694 / 2,904,691 characters (about 34% by characters, 26% by texts).
+- Overall: about 64% of all characters translated (3.42M of 5.34M).
+- Resume at batch 0311 (batches 0311 and 0312 are already prepared in the chat workspace;
+  if the workspace is gone, `chatwork.py next` regenerates them from the last imported batch).
+- Run apply.bat (game closed) to see the new tier 3 texts in the game.
+
+## Approach for the server texts (agreed 2026-12-09, do after tier 3)
+No editor version or source code is needed; we work with the game as installed.
+
+Chosen method: patch main.swf
+- main.swf is ActionScript bytecode. A free decompiler (JPEXS / FFDec) can show readable code
+  and save edited code back into the file. That replaces having the source.
+- Find the handler that receives the server's messages (quests, shop lists, map panel) and add a
+  small hook there that does two things:
+  1. Capture: when a text contains Cyrillic and is not in our table yet, write it to a log
+     (a local SharedObject works almost anywhere; a plain text file if the VK Play client's
+     Flash runtime allows it). This is the "collect while the user plays" step.
+  2. Replace: look the text up in a translated table shipped next to the game and show the
+     English if found.
+- Installed and undone the same way as now: apply.bat / restore.bat.
+
+Workflow
+- The JPEXS jar was blocked when I tried to run it in my workspace, so the user installs JPEXS on
+  their PC, opens main.swf and sends the decompiled code of the relevant parts. I write the hook,
+  the user pastes it back in (or we find a script-based route that stays within the limits).
+- First step after tier 3: open main.swf in JPEXS and find the message handler together.
+
+Alternatives considered
+- Network logging (Fiddler / mitmproxy): usable for collecting only, if the traffic is plain HTTP.
+  Rewriting server responses on the fly is fragile; not for replacing text.
+- Memory scanning / injection (e.g. Cheat Engine): rejected. Breaks with every update, hard to
+  automate, and looks the most like cheating to anti-cheat.
+- Screenshots + OCR: last resort only. Slow, misses unseen texts, loses formatting.
+
+Caveat: changing client files may go against the game's terms of service. Keep it to display text
+only, nothing that touches gameplay, and keep restore.bat ready.
