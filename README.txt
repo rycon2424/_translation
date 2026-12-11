@@ -6,13 +6,10 @@ apply.bat      Put the English translation into the game (game must be closed).
 restore.bat    Put the original Russian files back.
 extract.bat    Collect all Russian text into the strings folder (keeps translations).
 
-Translated:    the whole interface (2,841 texts, in strings\ui.json)
-In progress:   the game data, translated in chat batch by batch (translations\),
-               most visible text first:
-                 tier 1  names and short labels   (items, monsters, places, titles)
-                 tier 2  gameplay texts            (quests, achievements, skills, effects)
-                 tier 3  long lore                 (item stories, bestiary legends)
+Translated:    everything: the interface, all game data (names, quests, achievements,
+               skills, lore) and the texts the server sends (quests, NPC dialogs, shop).
                glossary.json keeps names consistent; STYLE.md has the rules.
+               README.md has the full instructions.
 
 Left in Russian on purpose (the game uses these internally):
   - the time letters d/h/m ("д", "ч", "м"): also the game's Russian keyboard table
