@@ -31,5 +31,5 @@ for line in Path(sys.argv[2]).read_text(encoding="utf-8").split("\n"):
 miss = [k for k in src if k not in d and k not in auto]
 if miss:
     print("missing:", miss)
-(Path("/tmp") / f"h{no}.json").write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
-subprocess.run([sys.executable, str(Path(__file__).resolve().parent / "manual.py"), sys.argv[1], f"/tmp/h{no}.json"])
+(Path(__import__("tempfile").gettempdir()) / f"h{no}.json").write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+subprocess.run([sys.executable, str(Path(__file__).resolve().parent / "manual.py"), sys.argv[1], str(Path(__import__("tempfile").gettempdir()) / f"h{no}.json")])

@@ -48,14 +48,16 @@ Yet the game shows all of these in Russian -> the server sends them. Needs the m
 3. Change main.swf so it shows our English for those server texts (local file name where one
    exists, otherwise the collected table).
 
-## Progress at end of session 2026-12-09
+## Progress at end of session 2026-12-11
 - Tier 1 (names, short labels): 100% done. Tier 2 (gameplay texts): 100% done.
-- Tier 3 (long lore): batches up to 0310 imported and saved = 1,295 / 4,982 texts,
-  986,694 / 2,904,691 characters (about 34% by characters, 26% by texts).
-- Overall: about 64% of all characters translated (3.42M of 5.34M).
-- Resume at batch 0311 (batches 0311 and 0312 are already prepared in the chat workspace;
+- Tier 3 (long lore): batches up to 0350 imported and saved = 2,201 / 4,982 texts,
+  1,456,067 / 2,904,691 characters (about 50% by characters, 44% by texts).
+- Overall: about 73% of all characters translated (3.89M of 5.34M).
+- Resume at batch 0351 (batches 0351 and 0352 are already prepared in the chat workspace;
   if the workspace is gone, `chatwork.py next` regenerates them from the last imported batch).
 - Run apply.bat (game closed) to see the new tier 3 texts in the game.
+- checks.py change (2026-12-11): the "Cyrillic left" check now ignores color codes, because some
+  source texts have a broken color like `#6600сс` (Cyrillic "с") that must stay exactly as in the source.
 
 ## Approach for the server texts (agreed 2026-12-09, do after tier 3)
 No editor version or source code is needed; we work with the game as installed.

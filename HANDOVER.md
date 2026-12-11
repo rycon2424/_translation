@@ -1,7 +1,7 @@
 # HANDOVER: how to continue the Juggernaut translation in a new chat
 
 Read this file first, then STYLE.md (translation rules) and NOTES.md (findings and plans).
-Last updated: 2026-12-11, after batch 0310.
+Last updated: 2026-12-11, after batch 0424.
 
 ## 1. What this project is
 - Translating IT Territory's browser MMORPG "Джаггернаут" (Juggernaut, world: Haradan) from Russian
@@ -25,8 +25,8 @@ Last updated: 2026-12-11, after batch 0310.
 |---|---|---|
 | 1 | names and short labels | 31,882 / 31,882 (100%) |
 | 2 | gameplay texts | 10,115 / 10,115 (100%) |
-| 3 | long lore | 1,295 / 4,982 texts, 986,694 / 2,904,691 characters (~34%) |
-Overall about 64% of all characters. **Next batch: 0311** (0311 and 0312 are already generated and
+| 3 | long lore | 3,978 / 4,982 texts, 2,310,621 / 2,904,691 characters (~80%) |
+Overall about 89% of all characters. **Next batch: 0425** (0425 and 0426 are already generated and
 listed in `open.json`; they are inside the workspace zip).
 Check any time with: `python3 chatwork.py status 2>/dev/null | head -5`
 
@@ -47,6 +47,41 @@ extra_pairs.json, plural_extra.json, open.json, helpers/).
    `mkdir -p /mnt/user-data/outputs/_translation/translations /mnt/user-data/outputs/_translation/chat_tools`
 5. Test: `cd /home/claude/jugger_translate/chat && python3 chatwork.py status 2>/dev/null | head -5`
 At the end of every session, rebuild the zip and commit it (see section 8).
+
+### 4b. Running directly on the user's PC (Claude Code desktop app, Windows) — used 2026-12-11
+No device staging needed; the chat tools run with the user's Python 3.10 (Git Bash, command `python`).
+1. Extract the zip into the session scratchpad with Python (no `unzip` on this PC):
+   `python -c "import zipfile,sys;zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" "F:/VK Play/Джаггернаут/_translation/chat_tools/chat_workspace.zip" <scratch>/jt`
+   -> working folder `<scratch>/jt/chat`; put t-files/v-files in `<scratch>/jt/w`.
+2. Always `export PYTHONIOENCODING=utf-8 PYTHONUTF8=1` (Cyrillic output on Windows).
+3. step.sh, tr.py, seq.py are now portable (no hard-coded /home, /tmp). Point step.sh's output at the
+   project folder so each batch lands there directly (no separate commit step needed):
+   `OUT="F:/VK Play/Джаггернаут/_translation" PY=python ./step.sh N`
+4. `chat/loop.sh N` (W=../w by default): imports N from `$W/tN.txt`, opens the next batch, writes
+   `$W/vN+1.txt`, and keeps going automatically through pure recipe/blank batches. Run it as
+   `OUT="F:/VK Play/Джаггернаут/_translation" ./loop.sh N`.
+5. New helpers: `helpers/rec.py vN.txt > tN.txt` (recipe "Для изготовления…/Для превращения
+   заготовки…/Для того, чтобы изготовить…" texts, leftovers to stderr; extend its rule table for new
+   professions/phrases); `helpers/phr.py vN.txt pairs.py [keys]` (ordered phrase table + automatic
+   lookup of names between tags, e.g. the avatar certificates). For other repetitive batches a short
+   Python script with replace() pairs over vN.txt works well (see the session notes in NOTES.md).
+6. End of session: rebuild the zip with Python zipfile (skip `__pycache__` and `imp.log`) into
+   `_translation\chat_tools\chat_workspace.zip`, copy `chat_work/open.json` to `_translation\open.json`.
+
+Phrase-table workflow (batches 0392+): per-batch `w/pN.py` files import `chat_tools/common.py`
+(shared phrases + regexes) and build from OWN pairs; `python helpers/phr.py vN.txt pN.py > tN.txt`,
+then `save.sh N` (merges into acc.json) and `loop.sh N`. Copies of common.py, acc.json, save.sh and
+lk.sh are in chat_tools/.
+
+Note: Сакральное знание клана = “Sacral Knowledge of the Clan”; Священное знание клана = “Sacred
+Knowledge of the Clan”; Тайное знание клана = “Secret Knowledge of the Clan”. Keep them distinct.
+
+Terms settled in batches 0311–0350 (besides glossary.json): образ = look (avatar certificates);
+Facet of Orbs/Potions/Signs/Spheres, Silver/Golden Facet; Frostcrafter (Хладотворец); Tower of
+Mysteries (Башня Таинств); Archaeologist's shop; Antiquities Hunter / Totem Desecrator / "Insider"
+reputation; Spellcaster, Demonologist, Sign Reader, Potion Brewer; Healer/Prospector/Elementalist as
+gathering professions; Retribution/Sacrifice/Brand/Purification/Triumph of <Element> spells;
+Seasonal Mines; Time of Conquerors; Punishers' Emblems; Spheres of Freedom; Plague Collection.
 
 ## 5. Per-batch workflow (all commands run in /home/claude/jugger_translate/chat)
 1. Optional pre-fill of near-duplicates of texts already done:

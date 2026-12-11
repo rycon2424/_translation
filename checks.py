@@ -50,6 +50,6 @@ def problems(ru: str, en: str) -> list[str]:
 
     if lead(ru) != lead(en) or trail(ru) != trail(en):
         out.append("leading/trailing spaces differ")
-    if CYR.search(en):
+    if CYR.search(re.sub(r'color\s*[=:]\s*"?#[^">;\s]*', "", en)):  # a broken color code like #6600сс stays as in the source
         out.append("Cyrillic left in the translation")
     return out

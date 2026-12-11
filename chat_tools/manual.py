@@ -24,6 +24,12 @@ for k, en in out.items():
     w = ru.split(" ", 1)
     if len(w) == 2 and w[0] in SIZES and en.startswith(SIZES[w[0]] + " "):
         extra.setdefault("size:" + w[1].lower(), en[len(SIZES[w[0]]) + 1:])
+for k in list(out):   # leading/trailing spaces must match the Russian exactly
+    ru = batch.get(k)
+    if ru is not None:
+        lead = ru[:len(ru) - len(ru.lstrip())]
+        trail = ru[len(ru.rstrip()):]
+        out[k] = lead + out[k].strip() + trail
 (W / "extra_pairs.json").write_text(json.dumps(extra, ensure_ascii=False, indent=0), encoding="utf-8")
 (W / f"batch_{no}.en.json").write_text(json.dumps(out, ensure_ascii=False, indent=0), encoding="utf-8")
 miss = [f"{n}| {r}" for n, r in batch.items() if n not in out]

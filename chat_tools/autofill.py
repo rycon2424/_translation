@@ -86,6 +86,21 @@ def product(base, pairs=None):
 def fill(ru, plural, pairs):
     if ru in pairs:
         return pairs[ru]
+    m = re.fullmatch(r"(.+?)( ?[*+])", ru)
+    if m:
+        inner = fill(m.group(1), plural, pairs)
+        if inner:
+            return inner + m.group(2)
+    m = re.fullmatch(r"(.+?)( \[(?:\d+|⟨\d⟩)\])", ru)
+    if m:
+        inner = fill(m.group(1), plural, pairs)
+        if inner:
+            return inner + m.group(2)
+    m = re.fullmatch(r"(.+?)( (?:⟨\d⟩|\d+)(?:[-_](?:⟨\d⟩|\d+))?)", ru)
+    if m and not re.search(r"\d", m.group(1)[-2:]):
+        inner = fill(m.group(1), plural, pairs)
+        if inner:
+            return inner + m.group(2)
     m = re.fullmatch(r"(Ветхий рецепт|Рецепт|Старый рецепт|Архаичный рецепт|Древний рецепт): (\[!\] )?(.*)", ru)
     if m:
         inner = fill(m.group(3), plural, pairs)
@@ -96,24 +111,68 @@ def fill(ru, plural, pairs):
     c = compose(ru, pairs)
     if c:
         return c
-    m = re.fullmatch(r"(Временный|Постоянный|Анонимный подарочный|Годовой|Годовой весенний) смайл (:[^:]+:)(\s*)", ru)
+    m = re.fullmatch(r"(Временный|Постоянный|Анонимный подарочный|Годовой|Годовой весенний|Подарочный|Подарить|Подарить постоянный) смайл (:[^:]+:)(\s*)", ru)
     if m:
         kind = {"Временный": "Temporary", "Постоянный": "Permanent", "Анонимный подарочный": "Anonymous Gift",
-                "Годовой": "Yearly", "Годовой весенний": "Yearly Spring"}[m.group(1)]
+                "Годовой": "Yearly", "Годовой весенний": "Yearly Spring", "Подарочный": "Gift",
+                "Подарить": "Give", "Подарить постоянный": "Give Permanent"}[m.group(1)]
         return f"{kind} Smiley {m.group(2)}{m.group(3)}"
+    m = re.fullmatch(r"(Открыть|Использовать|Надеть|Вручить|Выпить) (.+)", ru)
+    if m:
+        rest = m.group(2).strip()
+        inner = fill(rest[:1].upper() + rest[1:], plural, pairs)
+        if inner:
+            verb = {"Открыть": "Open", "Использовать": "Use", "Надеть": "Put On", "Вручить": "Hand Over",
+                    "Выпить": "Drink"}[m.group(1)]
+            return f"{verb} the {inner}{ru[len(ru.rstrip()):]}"
+    m = re.fullmatch(r"(\[!\] +)(.+)", ru)
+    if m:
+        inner = fill(m.group(2), plural, pairs)
+        if inner:
+            return m.group(1) + inner
+    m = re.fullmatch(r"Собрать (.+)", ru)
+    if m:
+        rest = m.group(1).strip()
+        words = rest.split(" ")
+        def a2n(w):
+            for a, b in (("ую", "ая"), ("юю", "яя"), ("у", "а"), ("ю", "я")):
+                if len(w) > 2 and w.endswith(a) and not w.startswith(("«", '"')):
+                    return w[:-len(a)] + b
+            return w
+        cands = [rest]
+        for n in (1, 2, 3):
+            if len(words) >= n:
+                cands.append(" ".join([a2n(x) for x in words[:n]] + words[n:]))
+        for c in cands:
+            inner = fill(c[:1].upper() + c[1:], plural, pairs)
+            if inner:
+                return f"Assemble the {inner}{ru[len(ru.rstrip()):]}"
+    m = re.fullmatch(r"(Изучить|Изучение) (.+)", ru)
+    if m:
+        rest = m.group(2).strip()
+        inner = fill(rest[:1].upper() + rest[1:], plural, pairs)
+        if inner:
+            sp = ru[len(ru.rstrip()):]
+            return f"{'Study' if m.group(1) == 'Изучить' else 'Studying'} {inner}{sp}"
     m = re.fullmatch(r"Изначальн\w+ мифическ\w+ (.+?)( [IVX]+)?", ru)
     if m:
         rest = m.group(1)
         inner = fill(rest[:1].upper() + rest[1:], plural, pairs)
         if inner:
             return f"Original Mythic {inner}{m.group(2) or ''}"
-    m = re.fullmatch(r"(Ветх|Кланов|Прочн|Заговорённ|Заговоренн|Зачарованн|Древн|Временн)(?:ий|ый|ая|ое|ие|ые|ее) (.+)", ru)
+    m = re.fullmatch(r"(Ветх|Кланов|Прочн|Заговорённ|Заговоренн|Зачарованн|Древн|Временн|Контрабандн|Легендарн|Эпическ|Мифическ|Священн|Раритетн|Славн|Сияющ|Слаб|Сильн|Улучшенн|Благодатн|Эфемерн)(?:ий|ый|ая|ое|ие|ые|ее) (.+)", ru)
     if m:
         rest = m.group(2)
+        rom = re.search(r"( [IVX]+)$", rest)
         inner = fill(rest[:1].upper() + rest[1:], plural, pairs)
+        if not inner and rom:
+            base = rest[:rom.start()]
+            inner = fill(base[:1].upper() + base[1:], plural, pairs)
+            inner = inner + rom.group(1) if inner else None
         if inner:
             pre = {"Ветх": "Tattered", "Кланов": "Clan", "Прочн": "Durable", "Заговорённ": "Charmed",
-                   "Заговоренн": "Charmed", "Зачарованн": "Bewitched", "Древн": "Ancient", "Временн": "Temporary"}[m.group(1)]
+                   "Заговоренн": "Charmed", "Зачарованн": "Bewitched", "Древн": "Ancient", "Временн": "Temporary", "Контрабандн": "Contraband",
+                   "Легендарн": "Legendary", "Эпическ": "Epic", "Мифическ": "Mythic", "Священн": "Sacred", "Раритетн": "Vintage", "Славн": "Glorious", "Сияющ": "Shining", "Слаб": "Weak", "Сильн": "Strong", "Улучшенн": "Improved", "Благодатн": "Blessed", "Эфемерн": "Ephemeral"}[m.group(1)]
             return f"{pre} {inner}"
     for pre, fmt in (("Кровавая баня для ", "Bloodbath for {}"), ("Некуда прятать трупы ", "Nowhere Left to Hide the Bodies of {}"),
                      ("Опытный охотник на ", "Experienced Hunter of {}"), ("По локоть в крови ", "Elbow-Deep in the Blood of {}")):
@@ -177,6 +236,7 @@ def fill(ru, plural, pairs):
 
 
 FACTION = {}
+RING_NAMES = {}
 Q_ADJ = {"Непробиваемый": "Impenetrable", "Простой": "Simple", "Прочный": "Sturdy", "Укрепленный": "Reinforced",
          "Искусный": "Skillful", "Совершенный": "Perfect", "Ветхий": "Tattered", "Средний": "Medium", "Малый": "Small",
          "Большой": "Large", "Великий": "Great"}
@@ -210,7 +270,9 @@ GEAR_SET = {"душегуба": "Soulslayer's", "мстителя": "Avenger's",
             "вождя": "Chieftain's", "наемника": "Mercenary's", "наёмника": "Mercenary's", "гладиатора": "Gladiator's",
             "амазонки": "Amazon's", "ветерана": "Veteran's", "новобранца": "Rookie's", "мародера": "Marauder's",
             "ангела": "Angel's", "вершителя": "Arbiter's", "громовержца": "Thunderer's", "дракона": "Dragon",
-            "карателя": "Punisher's", "феникса": "Phoenix"}
+            "карателя": "Punisher's", "феникса": "Phoenix", "законника": "Lawman's", "надзирателя": "Overseer's",
+            "обвинителя": "Accuser's", "обличителя": "Denouncer's", "усмирителя": "Pacifier's", "экзекутора": "Executioner's",
+            "чемпиона": "Champion's", "тяжеловеса": "Heavyweight's", "мага": "Mage's", "воина": "Warrior's"}
 
 
 SPELL_ADJ = {"быстр": "Quick", "велик": "Great", "мощн": "Powerful", "прост": "Simple", "слаб": "Weak", "сильн": "Strong",
@@ -272,6 +334,9 @@ LETTER = dict(zip("АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬ�
                    "F", "Kh", "Ts", "Ch", "Sh", "Shch", "Hard Sign", "Y", "Soft Sign", "E", "Yu", "Ya"]))
 
 
+GUARD_BEAST = {"аликорн": "Alicorn", "василиск": "Basilisk", "волк": "Wolf", "грифон": "Griffin", "дракон": "Dragon", "змей": "Serpent",
+               "лев": "Lion", "мантихор": "Manticore", "орёл": "Eagle", "орел": "Eagle", "сокол": "Falcon", "феникс": "Phoenix",
+               "ящер": "Lizard"}
 MOSAIC = {"Гекарт": "Gekart", "Зверарх": "Beastarch", "Зверхонт": "Zverkhont", "Крабнид": "Crabnid", "Лангерд": "Langerd",
           "Ордин": "Ordin", "Пушок": "Fluffy", "Серпенты": "Serpents", "Соверинг": "Sovering", "Урсула": "Ursula",
           "Хидеус": "Hideus", "Хозяин копей": "Master of the Mines", "Церанида": "Ceranida", "Цергос": "Tsergos",
@@ -281,7 +346,7 @@ SPIRIT_Q = {"Надежный": "Reliable", "Слабый": "Weak", "Сильн�
             "Крепкий": "Sturdy", "Стойкий": "Steadfast", "Верный": "Loyal"}
 SPIRIT_OF = {"веры": "Faith", "власти": "Power", "воли": "Will", "защиты": "Defense", "мощи": "Might", "натиска": "Onslaught",
              "опоры": "Support", "разума": "Reason", "силы": "Strength", "упорства": "Persistence",
-             "наживы": "Greed", "резни": "Carnage"}
+             "наживы": "Greed", "резни": "Carnage", "обороны": "Defense"}
 RUNE_ADJ_GEN = {"божественной": "Divine", "большой": "Large", "великой": "Great", "малой": "Small", "мифической": "Mythic",
                 "средней": "Medium"}
 
@@ -301,7 +366,17 @@ GW_Q = {"Изысканное": "Exquisite", "Крепкое": "Sturdy", "Над
 GW = {"безмятежной девы": "Serene Maiden", "воительницы-северянки": "Northern Warrior Woman", "начинающего гладиатора": "Novice Gladiator",
       "начинающего триумфатора": "Novice Triumphator", "неискушенной наемницы": "Inexperienced Mercenary",
       "притаившейся фурии": "Lurking Fury", "сумеречной эльфийки": "Twilight Elf", "тревожного дитя": "Anxious Child",
-      "юной амазонки": "Young Amazon", "мстительного князя": "Vengeful Prince"}
+      "юной амазонки": "Young Amazon", "мстительного князя": "Vengeful Prince",
+      "безжалостного гладиатора": "Ruthless Gladiator", "безжалостного триумфатора": "Ruthless Triumphator",
+      "безумного дитя": "Mad Child", "знаменитой наемницы": "Famous Mercenary", "искусной амазонки": "Skilled Amazon",
+      "исступленного дитя": "Frenzied Child", "карающей девы": "Punishing Maiden", "кровожадной фурии": "Bloodthirsty Fury",
+      "амазонки": "Amazon", "гладиатора": "Gladiator", "девы": "Maiden", "дитя": "Child", "наемницы": "Mercenary",
+      "северянки": "Northerner", "триумфатора": "Triumphator", "фурии": "Fury", "эльфийки": "Elf", "князя": "Prince",
+      "лютой фурии": "Fierce Fury", "мстительной девы": "Vengeful Maiden", "неистового князя": "Furious Prince",
+      "неумолимой наемницы": "Relentless Mercenary", "ночной эльфийки": "Night Elf", "прославленной амазонки": "Renowned Amazon",
+      "разъяренного князя": "Enraged Prince", "северянки-королевы": "Northern Queen", "владычицы-северянки": "Northern Sovereign",
+      "тёмной эльфийки": "Dark Elf", "честолюбивого князя": "Ambitious Prince", "яростного гладиатора": "Fierce Gladiator",
+      "яростного триумфатора": "Fierce Triumphator", "яростной наемницы": "Fierce Mercenary"}
 
 
 JQ = {"Ветх": "Tattered", "Бесценн": "Priceless", "Драгоценн": "Precious", "Изысканн": "Exquisite", "Редк": "Rare", "Совершенн": "Perfect",
@@ -333,9 +408,10 @@ def compose(ru, pairs):
     m = re.fullmatch(r"(\w+?)(?:ая|ое|ый|ий|ые) (\w+) щит", ru)
     if m and m.group(1) in JQ and m.group(2) in SHIELD_KIND:
         return f"{JQ[m.group(1)]} {SHIELD_KIND[m.group(2)]} Shield"
-    m = re.fullmatch(r"(\w+) снаряжение (.+)", ru)
+    m = re.fullmatch(r"(\w+) снаряжение (?:снаряжение )?(.+?)( ?[*+]| НЕИСПОЛЬЗУЕТСЯ)?", ru)
     if m and m.group(1) in GW_Q and m.group(2) in GW:
-        return f"{GW_Q[m.group(1)]} {GW[m.group(2)]} Gear"
+        suf = (m.group(3) or "").replace("НЕИСПОЛЬЗУЕТСЯ", "NOT USED")
+        return f"{GW_Q[m.group(1)]} {GW[m.group(2)]} Gear{suf}"
     m = re.fullmatch(r"(\w+?)(?:ая|ый|ий|ое) (\w+) (\w+)", ru)
     if m and m.group(1) in WPN_Q and m.group(2) in WPN and m.group(3) in WPN_OWNER:
         pre, post = WPN_OWNER[m.group(3)]
@@ -346,9 +422,14 @@ def compose(ru, pairs):
     m = re.fullmatch(r"Редкая ледяная буква «(.)»", ru)
     if m and m.group(1) in LETTER:
         return f"Rare Ice Letter “{LETTER[m.group(1)]}”"
-    m = re.fullmatch(r"(\w+) дух (\w+)( [IVX]+)?", ru)
-    if m and m.group(1) in SPIRIT_Q and m.group(2) in SPIRIT_OF:
-        return f"{SPIRIT_Q[m.group(1)]} Spirit of {SPIRIT_OF[m.group(2)]}{m.group(3) or ''}"
+    m = re.fullmatch(r"(\w+) (?:(небесный|тайный|мифический) )?дух (\w+)( [IVX]+)?( НЕ ИСПОЛЬЗУЕТСЯ)?", ru)
+    if m and m.group(1) in SPIRIT_Q and m.group(3) in SPIRIT_OF:
+        mid = {"небесный": "Heavenly ", "тайный": "Secret ", "мифический": "Mythic ", None: ""}[m.group(2)]
+        return f"{SPIRIT_Q[m.group(1)]} {mid}Spirit of {SPIRIT_OF[m.group(3)]}{m.group(4) or ''}{' NOT USED' if m.group(5) else ''}"
+    m = re.fullmatch(r"Набор колец «(.+)»(\*| \(повтор, не используется\))?", ru)
+    if m and m.group(1) in RING_NAMES:
+        suf = {"*": "*", " (повтор, не используется)": " (duplicate, not used)", None: ""}[m.group(2)]
+        return f"Ring Set “{RING_NAMES[m.group(1)]}”{suf}"
     m = re.fullmatch(r"Осколки (\w+) руны судьбы", ru)
     if m and m.group(1) in RUNE_ADJ_GEN:
         return f"Shards of a {RUNE_ADJ_GEN[m.group(1)]} Rune of Fate"
@@ -366,6 +447,9 @@ def compose(ru, pairs):
     if m and m.group(2) in pairs:
         how = "for a" if m.group(1).startswith("для") else "with a"
         return f"Box {how} Rare Idol of the {pairs[m.group(2)]}{m.group(3) or ''}"
+    m = re.fullmatch(r"(\w+)-хранитель", ru)
+    if m and m.group(1).lower() in GUARD_BEAST:
+        return f"Guardian {GUARD_BEAST[m.group(1).lower()]}"
     m = re.fullmatch(r"Фрагмент мозаики «(.+)» ([IVX]+)", ru)
     if m and m.group(1) in MOSAIC:
         return f"Mosaic Fragment “{MOSAIC[m.group(1)]}” {m.group(2)}"
@@ -383,9 +467,10 @@ def compose(ru, pairs):
     m = re.fullmatch(r"Клановое (\w+) снаряжение (.+)", ru)
     if m and m.group(1) in CLAN_GEAR_Q and m.group(2) in CLAN_GEAR_WHO:
         return f"Clan {CLAN_GEAR_Q[m.group(1)]} {CLAN_GEAR_WHO[m.group(2)]} Gear"
-    m = re.fullmatch(r"(\S+) (драконоборца-)?(\w+)", ru)
-    if m and m.group(1) in GEAR_SLOT and m.group(3) in GEAR_SET:
-        return f"{'Dragonslayer ' if m.group(2) else ''}{GEAR_SET[m.group(3)]} {GEAR_SLOT[m.group(1)]}"
+    m = re.fullmatch(r"(\S+) (великого )?(драконоборца-)?(\w+)", ru)
+    if m and m.group(1) in GEAR_SLOT and m.group(4) in GEAR_SET:
+        pre = ("Great " if m.group(2) else "") + ("Dragonslayer " if m.group(3) else "")
+        return f"{pre}{GEAR_SET[m.group(4)]} {GEAR_SLOT[m.group(1)]}"
     m = re.fullmatch(r"(\S+) смерти", ru)
     if m and m.group(1) in GEAR_SLOT:
         return f"{GEAR_SLOT[m.group(1)]} of Death"
@@ -457,6 +542,11 @@ def main():
     if gl.exists():   # names (often in the right grammatical case) — lowest priority
         for k, v in json.loads(gl.read_text(encoding="utf-8")).items():
             pairs.setdefault(k, v)
+    for k, v in pairs.items():
+        a = re.fullmatch(r"Кольцо «(.+)»\s*", k)
+        bq = re.search(r"“(.+)”", v)
+        if a and bq:
+            RING_NAMES[a.group(1)] = bq.group(1)
     for k, v in pairs.items():
         m = re.fullmatch(r'Получить характеристику "Репутация (.*)" больше чем ⟨1⟩', k)
         n = re.fullmatch(r'Get the stat "(.*) reputation" above ⟨1⟩', v)
