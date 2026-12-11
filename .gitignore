@@ -7,3 +7,14 @@ backup/
 
 # Patched game files written by apply.bat; rebuilt from translations/
 patch/
+
+# Decompiled game code (regenerate with JPEXS, see SERVER_TEXTS.md)
+swf_src/
+
+# JPEXS decompiler (github.com/jindrapetrik/jpexs-decompiler releases, zip version)
+tools/
+
+# Hooked game files and play logs (rebuild with build_hook.bat / collect_server_texts.bat)
+hook/*.swf
+hook/files_seen.txt
+hook/captured.json

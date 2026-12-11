@@ -1,7 +1,7 @@
 # HANDOVER: how to continue the Juggernaut translation in a new chat
 
 Read this file first, then STYLE.md (translation rules) and NOTES.md (findings and plans).
-Last updated: 2026-12-11, after batch 0424.
+Last updated: 2026-12-11, after batch 0477 (translation complete).
 
 ## 1. What this project is
 - Translating IT Territory's browser MMORPG "Джаггернаут" (Juggernaut, world: Haradan) from Russian
@@ -20,15 +20,16 @@ Last updated: 2026-12-11, after batch 0424.
 - If an action is blocked by a safety check, don't work around it; tell the user.
 - The user likes short, plain status messages. Commit saved work to their folder every 2 batches.
 
-## 3. Progress (2026-12-11)
+## 3. Progress (2026-12-11, end of session) - ALL TIERS DONE
 | Tier | What | Status |
 |---|---|---|
 | 1 | names and short labels | 31,882 / 31,882 (100%) |
 | 2 | gameplay texts | 10,115 / 10,115 (100%) |
-| 3 | long lore | 3,978 / 4,982 texts, 2,310,621 / 2,904,691 characters (~80%) |
-Overall about 89% of all characters. **Next batch: 0425** (0425 and 0426 are already generated and
-listed in `open.json`; they are inside the workspace zip).
-Check any time with: `python3 chatwork.py status 2>/dev/null | head -5`
+| 3 | long lore | 4,982 / 4,982 texts, 2,904,691 / 2,904,691 characters (100%) |
+Last batch: 0477. `chatwork.py next` now says "Nothing left to translate." and `open.json` is empty.
+The next work is the server texts: a hook in main.swf is built (see SERVER_TEXTS.md);
+it needs testing in the game, then collected texts get translated into hook/server_texts.json.
+Check any time with: `python chatwork.py status 2>/dev/null | head -5`
 
 ## 4. Restore the chat workspace (first thing in a new chat)
 Everything the chat tools need is in one archive: `_translation\chat_tools\chat_workspace.zip`
@@ -72,6 +73,14 @@ Phrase-table workflow (batches 0392+): per-batch `w/pN.py` files import `chat_to
 (shared phrases + regexes) and build from OWN pairs; `python helpers/phr.py vN.txt pN.py > tN.txt`,
 then `save.sh N` (merges into acc.json) and `loop.sh N`. Copies of common.py, acc.json, save.sh and
 lk.sh are in chat_tools/.
+- common.py `_comp` keeps the source's malformed `<b` tag when a source has `<b39</b>` (no space/`>`).
+- phr.py applies the P pairs (longest first) BEFORE the regexes, and COMMON pairs/CRX can pre-translate
+  bits (e.g. "Рецепты" -> "Recipes", "Копи" -> "Mines", "(до <b>N</b>)" -> "(up to ...)"). A leftover
+  view shows the text after those steps, so split your own pairs around such English bits.
+- Long one-off lore texts (batches 0463+): put the English in `w/eN/k.txt` (real newlines) and let
+  `pN.py` read it and pair it with the whole source line (newlines -> `\\r\\n`, trailing spaces/`\\r\\n`
+  copied from the source). Reputation pages reuse earlier paragraphs: `p476.py`/`p477.py` split
+  earlier pairs on `<br><br>`, look each paragraph up, and list the missing ones (`missN.txt` + `xN.py`).
 
 Note: Сакральное знание клана = “Sacral Knowledge of the Clan”; Священное знание клана = “Sacred
 Knowledge of the Clan”; Тайное знание клана = “Secret Knowledge of the Clan”. Keep them distinct.

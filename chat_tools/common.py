@@ -111,3 +111,25 @@ GIFTRX2 = [
   (r" Эффект восстановления здоровья также накладывается на одного случайного союзника", " The health restoration effect is also applied to one random ally"),
 ]
 CRX = GIFTRX2 + CRX
+
+# Companion set items: "Увеличивает здоровье X на N ... Собрав N вещи из COLOR комплекта ..."
+_CN = {"Алисии":"Alisia","Алисия":"Alisia","Анфисы":"Anfisa","Анфиса":"Anfisa","Арианы":"Ariana","Ариана":"Ariana","Илеи":"Ileya","Илея":"Ileya","Каара":"Kaar","Каар":"Kaar","Князя":"the Prince","Князь":"the Prince","Ксаны":"Ksana","Ксана":"Ksana","Лисхет":"Liskhet","Миго-ри":"Migo-ri","Уны":"Una","Уна":"Una"}
+_CS = {"магическую силу тьмы":"dark magic power","магической силы тьмы":"dark magic power","магическую силу льда":"ice magic power","магической силы льда":"ice magic power","магическую силу света":"light magic power","магической силы света":"light magic power","магическую силу огня":"fire magic power","магической силы огня":"fire magic power","магическую силу кислоты":"acid magic power","магической силы кислоты":"acid magic power","стойкость":"fortitude","стойкости":"fortitude"}
+_CC = {"зеленого":"green","красного":"red","синего":"blue","фиолетового":"purple"}
+_CN.update({v:v for v in list(_CN.values()) if not v.startswith("the ")})
+_CS.update({"защиту, ловкость и неистовство":"defense, agility and frenzy","здоровье":"health","силу":"strength","сопротивление магии":"magic resistance"})
+def _comp(m):
+    g = m.groups(); n1 = _CN[g[1]]; n2 = _CN[g[10]]
+    poss = (n1 + "'s") if not n1.startswith("the ") else "the Prince's"
+    N2 = n2[0].upper() + n2[1:]
+    return ("Increases <b>" + poss + "</b> <b>" + _CS[g[0]] + "</b> by <b>" + g[2] + "</b>, <b>" + _CS[g[3]] + "</b> by <b>" + g[4] + "</b>, and <b>" + _CS[g[5]] + "</b> by " + __import__("re").search(r"на (<b ?>?)" + __import__("re").escape(g[6]) + "</b><br>", m.group(0)).group(1) + g[6] + "</b><br><b>Item lifetime - " + g[7] + " days.</b><br>By collecting " + g[8] + " items of the " + _CC[g[9]] + " set, <b>" + N2 + "</b> will receive a bonus <b>" + g[11] + "</b> <b>" + _CS[g[12]] + "</b> and <b>" + g[13] + "</b><b> magic resistance</b>" + g[14])
+_X = r"([^<]+)"
+COMPRX = [(r"Увеличивает <b>(здоровье|силу)</b> <b>(" + "|".join(_CN) + r")</b> (?:на|н6) <b>" + _X + r"</b>, <b>(сопротивление магии|здоровье)</b> на <b>" + _X + r"</b>, а так же <b>(" + "|".join(_CS) + r")</b> на <b ?>?" + r"([^<>]+)" + r"</b><br><b>Время жизни предмета - " + _X + r" (?:дней|days)\.</b><br>Собрав " + _X + r" вещи из (" + "|".join(_CC) + r") комплекта <b>(" + "|".join(_CN) + r")</b> получит бонусные <b>" + _X + r"</b> <b>(" + "|".join(_CS) + r")</b> и <b>" + _X + r"</b><b>сопротивления магии</b>([.>]*)", _comp)]
+CRX = COMPRX + CRX
+def _comp2(m):
+    g = m.groups(); n1 = _CN[g[0]]; n2 = _CN[g[10]]
+    poss = (n1 + "'s") if not n1.startswith("the ") else "the Prince's"
+    N1 = n1[0].upper() + n1[1:]; N2 = n2[0].upper() + n2[1:]
+    return ("Increases <b>" + poss + "</b> <b>initiative</b> by <b>" + g[1] + "</b> and <b>" + _CS[g[2]] + "</b>" + g[3] + "by <b>" + g[4] + "</b>." + g[5] + "Also, <b>" + N1 + "</b> receives <b>" + g[6] + "% more experience and heroism</b> after each duel.<br><b>Item lifetime - " + g[7] + " days.</b>\\r\\n<br>By collecting " + g[8] + " items of the " + _CC[g[9]] + " set, <b>" + N2 + "</b> will receive a bonus <b>" + g[11] + "</b> <b>" + _CS[g[12]] + "</b> and <b>" + g[13] + "</b><b> magic resistance</b>" + g[14])
+COMPRX2 = [(r"Увеличивает <b>инициативу</b> <b>(" + "|".join(_CN) + r")</b> на <b>" + _X + r"</b> и <b>(" + "|".join(_CS) + r")</b>(\s+)на <b>" + _X + r"</b>\.(\s+)Также <b>(?:она|он)</b> получает <b>на " + _X + r"% больше опыта и героизма</b> после каждого поединка\.<br><b>Время жизни предмета - " + _X + r" (?:дней|days)\.</b>\\r\\n<br>Собрав " + _X + r" вещи из (" + "|".join(_CC) + r") комплекта <b>(" + "|".join(_CN) + r")</b> получит бонусные <b>" + _X + r"</b> <b>(" + "|".join(_CS) + r")</b> и <b>" + _X + r"</b><b>сопротивления магии</b>(\.*)", _comp2)]
+CRX = COMPRX2 + CRX

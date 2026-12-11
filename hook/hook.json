@@ -1,0 +1,21 @@
+{
+ "files": {
+  "images/swf/main.swf": {
+   "file": "main.swf",
+   "original_md5": "f3ceb1dfab4a85813bcadf2767b3b299",
+   "hooked_md5": "1b341939aab6fc92d74c002290ee91af"
+  },
+  "images/swf/main_ui.swf": {
+   "file": "main_ui.swf",
+   "original_md5": "40c52bb91f63b63589bf639b87eeeeb2",
+   "hooked_md5": "131ff1d31572b7aa44f346d42d9c3b43"
+  },
+  "images/swf/main_unity_flash.swf": {
+   "file": "main_unity_flash.swf",
+   "original_md5": "084e5b5034cd3184301a76070bb3cd9e",
+   "hooked_md5": "c4d14e81dfb792591a52e04ac0984e9d"
+  }
+ },
+ "placeholder": "@@JT_TABLE@@",
+ "version": 9
+}

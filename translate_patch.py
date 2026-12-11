@@ -42,6 +42,8 @@ MANIFEST = GAME / "Build1.lst"
 STRINGS = HERE / "strings"
 SKIP_SWF_DIRS = ("/smileys/", "/areas/")
 TIPS = "images/locale/ru/cfg/epic_phrases.cfg"
+HOOK_DIR = HERE / "hook"          # main.swf with the server-text hook (build_hook.py)
+SERVER_MAX = 100000               # longest Russian text put into the server-text table (all)
 
 
 def md5(data: bytes) -> str:
@@ -156,6 +158,44 @@ def fingerprint(mapping: dict[str, str]) -> str:
     return h.hexdigest()[:16]
 
 
+# ---------------------------------------------------------------- server-text hook
+def load_hook() -> dict | None:
+    """hook/hook.json + the hooked swf files from build_hook.py, or None.
+
+    {"placeholder": ..., "files": {rel: {"data": bytes, "original_md5": ...}}}"""
+    j = HOOK_DIR / "hook.json"
+    if not j.exists():
+        return None
+    hook = json.loads(j.read_text(encoding="utf-8"))
+    for rel, rec in list(hook.get("files", {}).items()):
+        f = HOOK_DIR / rec["file"]
+        if f.exists():
+            rec["data"] = f.read_bytes()
+        else:
+            del hook["files"][rel]
+    return hook if hook.get("files") else None
+
+
+def server_table(tables: dict[str, dict]) -> str:
+    """Russian->English pairs for texts the server sends, packed for the hook.
+
+    Every short translated text from the game files, plus hook/server_texts.json (texts
+    collected from the server with collect_server_texts.py and translated), which wins.
+    """
+    m: dict[str, str] = {}
+    for name in ("ui", "items", "data"):
+        for ru, en in tables[name].items():
+            if 2 <= len(ru) <= SERVER_MAX:
+                m[ru] = en
+    extra = HOOK_DIR / "server_texts.json"
+    if extra.exists():
+        for ru, en in json.loads(extra.read_text(encoding="utf-8")).items():
+            if en and not problems(ru, en):
+                m[ru] = en
+    return "\x02".join(f"{ru}\x01{en}" for ru, en in sorted(m.items())
+                        if ru != en and not any(c in ru + en for c in "\x01\x02"))
+
+
 # ---------------------------------------------------------------- file builders
 def _swf_content(data: bytes) -> bytes:
     """The SWF without its compression, to compare files compressed by different tools."""
@@ -228,6 +268,13 @@ def apply() -> int:
         return 1
     info = load_info()
     prints = {k: fingerprint(v) for k, v in tables.items()}
+    hook = load_hook()
+    if hook:
+        hook["table"] = server_table(tables)
+        tp = hashlib.md5(hook["table"].encode("utf-8")).hexdigest()
+        for rec in hook["files"].values():
+            rec["print"] = hashlib.md5(rec["data"] + tp.encode()).hexdigest()[:16]
+        print(f"Server-text hook: {hook['table'].count(chr(2)) + 1:,} texts in its table")
     backup_manifest()
     man = Manifest()
     stats = {"translated": 0, "unchanged": 0, "up to date": 0, "skipped": 0}
@@ -245,8 +292,12 @@ def apply() -> int:
             continue
         rec = info["files"].get(rel)
         live_md5 = md5(live)
+        want_print = prints[table]
+        hrec = hook["files"].get(rel) if hook else None
+        if hrec:
+            want_print += "+" + hrec["print"]
         if rec and live_md5 == rec.get("patched_md5"):
-            if rec.get("table_print") == prints[table]:
+            if rec.get("table_print") == want_print:
                 man.set(rel, live)  # file list may have been reset by the game
                 stats["up to date"] += 1
                 continue
@@ -258,7 +309,14 @@ def apply() -> int:
         else:
             original = live  # the game's own current file (new or updated)
         try:
-            new = BUILDERS[kind](original, tables[table])
+            if hrec and md5(original) == hrec["original_md5"]:
+                new = translate_swf(hrec["data"], {**tables[table], hook["placeholder"]: hook["table"]})
+                print(f"  hook  {rel}: server texts will be translated")
+            else:
+                if hrec:
+                    print(f"  note  {rel}: the game changed this file; run build_hook.bat, then apply.bat again")
+                    want_print = prints[table]
+                new = BUILDERS[kind](original, tables[table])
         except (ValueError, AmfError, OSError) as e:
             print(f"  skip  {rel}: {e}")
             stats["skipped"] += 1
@@ -277,7 +335,7 @@ def apply() -> int:
         if not man.set(rel, new):
             print(f"  note  {rel}: not in Build1.lst")
         info["files"][rel] = {"original_md5": md5(original), "patched_md5": md5(new),
-                              "table_print": prints[table]}
+                              "table_print": want_print}
         stats["translated"] += 1
         if kind == "swf":
             print(f"  done  {rel}")
