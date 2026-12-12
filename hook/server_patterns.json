@@ -19,5 +19,18 @@
  "<b>Через {1} минут начнется Бой спутниц вашей уровневой группы. {2}</b>": "<b>The Companions' Battle for your level group starts in {1} minutes. {2}</b>",
  "<b>Через {1} минуту начнется Бой спутниц вашей уровневой группы. {2}</b>": "<b>The Companions' Battle for your level group starts in {1} minute. {2}</b>",
  "Игрок {1} победил в {2} игрока {3} и завладел трофеем {4}.": "Player {1} defeated player {3} in {2} and seized the trophy {4}.",
- "<b>Велика щедрость духов фонтана на {1} площади! Очередной раз бросив монеты в воду, {2} получает особо {3}ценный приз</font> — {4} {5} шт!</b>": "<b>Great is the generosity of the fountain spirits on {1} Square! Tossing coins into the water once again, {2} receives an especially {3}valuable prize</font>: {4} {5} pcs!</b>"
+ "<b>Велика щедрость духов фонтана на {1} площади! Очередной раз бросив монеты в воду, {2} получает особо {3}ценный приз</font> — {4} {5} шт!</b>": "<b>Great is the generosity of the fountain spirits on {1} Square! Tossing coins into the water once again, {2} receives an especially {3}valuable prize</font>: {4} {5} pcs!</b>",
+ "Изъято: {1} {2} шт.": "Removed: {1} {2} pcs.",
+ "Вами получено: {1} {2} шт.": "You received: {1} {2} pcs.",
+ "{1} Получено: {2} {3} шт.": "{1} Received: {2} {3} pcs.",
+ "<b>Ваш опыт увеличился на {1}.</b>": "<b>Your experience increased by {1}.</b>",
+ "Вы завершили квест &laquo;{1}&raquo;.": "You have completed the quest &quot;{1}&quot;.",
+ "Вы завершили квест &quot;{1}&quot;.": "You have completed the quest &quot;{1}&quot;.",
+ "Вы завершили квест «{1}».": "You have completed the quest \"{1}\".",
+ "Вы завершили квест \"{1}\".": "You have completed the quest \"{1}\".",
+ "Вы завершили квест {1}.": "You have completed the quest {1}.",
+ "Клан \"{1}\" победил в битве за рудник \"{2}\".": "Clan \"{1}\" won the battle for the mine \"{2}\".",
+ "Клан \"{1}\" победил клан \"{2}\" в бою за рудник \"{3}\".": "Clan \"{1}\" defeated clan \"{2}\" in the fight for the mine \"{3}\".",
+ "({1}) Рудник №{2}: {3}": "({1}) Mine No. {2}: {3}",
+ "{1}Собрав вместе сто разрозненных</font> {2}, {3} {4}получил один из {5} фолиантов, наполненных древней мудростью.</font></b>": "{1}Having gathered a hundred scattered</font> {2}, {3} {4}received one of the {5} folios filled with ancient wisdom.</font></b>"
 }

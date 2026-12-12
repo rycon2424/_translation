@@ -168,6 +168,7 @@ def main() -> int:
     found: list[tuple[str, str]] = []
     starts = 0
     files: list[str] = []
+    version = 0
     with LOG.open(encoding="utf-8", errors="replace") as f:
         for line in f:
             if "JTCAP|" not in line:
@@ -175,7 +176,11 @@ def main() -> int:
             for field, enc in LINE.findall(line):
                 if field == "_start":
                     starts += 1
+                    m = re.match(r"v(\d+)", unquote(enc))
+                    version = int(m.group(1)) if m else 0
                     continue
+                if version < 11 and (field == "fight.title" or re.fullmatch(r"[0-9a-f]{32}\.macro_text", field)):
+                    continue  # player names, logged by hook versions before 11
                 if field == "_file":
                     files.append(unquote(enc))
                     continue

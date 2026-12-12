@@ -132,5 +132,6 @@ HandlerSocket and translates server-written chat messages by table + patterns
 SERVER_TEXTS.md ("Chat messages from the server"). First patterns are guesses from the user's
 screenshot; the next play session's log (`_sys.*`, `_syskeys`) shows the real format.
 In-game test 2026-12-12: works (log came in). Round 1 translated: 21 message patterns +
-205 server texts. Hook v11 fixes name logging (see SERVER_TEXTS.md). Next: apply.bat, play, collect.
+205 server texts. Hook v11 fixes name logging (see SERVER_TEXTS.md). Round 2: 34 patterns,
+712 server texts. Next: apply.bat, play, collect.
 

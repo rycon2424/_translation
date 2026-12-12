@@ -119,6 +119,14 @@ Problems found and fixed in v11:
 - The table walk (jtWalk) now also tries the message patterns when a text is not in the table,
   so fight titles in HTTP replies get "Attack by X on <monster>" too.
 
+Round 2 (2026-12-12, hook v11): no player names logged any more. 13 more patterns (34 now):
+removed/received items, "Вы завершили квест", experience gained, clan mine battles
+("(I) Рудник №N: <location>"), the folio announcement, and "<bold event text> Получено: ..."
+(the event sentence is then an exact table entry). 57 texts added (Vetron's flight dialog,
+Astral Gates, Sparks of Fury quest, puppeteer/meteorite quest); 712 server texts now.
+"Кукольник" = Puppeteer (round 1 said dollmaker; fixed). The collect script now drops
+fight.title and <md5>.macro_text lines written by hook versions before 11 (old Chrome.log lines).
+
 ## Files
 | File | What |
 |---|---|
