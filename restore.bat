@@ -15,6 +15,11 @@ if not defined PY (
 echo Putting the original Russian game files back...
 echo.
 %PY% translate_patch.py restore
+if not errorlevel 1 (
+    echo.
+    echo Battle screen pictures:
+    %PY% battle_screen.py russian
+)
 
 :end
 echo.

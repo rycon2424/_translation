@@ -95,3 +95,31 @@ Alternatives considered
 
 Caveat: changing client files may go against the game's terms of service. Keep it to display text
 only, nothing that touches gameplay, and keep restore.bat ready.
+
+## Battle screen (3D fight view) stays Russian (reported 2026-12-12)
+- "Бой окончен", "победа" / "поражение", the "статистика боя" and "выход" buttons and the
+  "нанесённый урон" label are not text: they are pictures (textures) inside the Unity GUI bundle
+  Pub1/images/unity/gui/ru.unity3d (wnd_victory, wnd_defeat, wnd_ended, damage_label,
+  btn_text_statistica, btn_text_exit, timeout_*, wnd_wait_*, ...). The text patcher and the
+  server-text hook can't change them. (main_unity_flash.swf has the same labels as text and they are
+  already English there, but the 3D battle shows the Unity pictures.)
+- The game also ships gui/en.unity3d (official English, dated 2012), but it is older: it lacks 16
+  pictures the current ru bundle has (btn_text_exit, btn_text_statistica, front/left/right 1-3,
+  sputnik_begin/end/button_selected/unselected, timeout_turnir_label). Copying en over ru would likely
+  break those parts of the battle screen.
+- Proper fix: build a new ru.unity3d that takes the English pictures from en.unity3d and gets new
+  English pictures drawn for the missing ones, then register it in Build1.lst like the other patched
+  files. It is a Unity 2.6.1 "UnityWeb" bundle (LZMA); UnityPy lists its contents but can't decode or
+  rewrite textures of this old version, so a small reader/writer for the format is needed first.
+- 2026-12-12: built unity/ru_english.unity3d = the current ru.unity3d with 32 pictures replaced:
+  23 straight from en.unity3d (strike buttons, Fury, timers, damage label, Yes/No, all end-of-fight
+  and waiting windows; en1/en2 = Fight Statistics/Exit), a few resized or cut from English labels
+  ("Until the start", "Until capture"), and drawn ones for what en lacks: companion panels
+  "Waiting For Fight to Start/End", "Attack the Enemy" buttons (font Pirata One, npm
+  @fontsource/pirata-one), "Concentration" label. Icon-only pictures (front/left/right 1-3) unchanged.
+  Preview: unity/preview.png. Tools: unity/tools (bundle26.py reads/writes Unity 2.x UnityWeb v6
+  bundles; build_gui.py makes the file). Round-trip of an unchanged bundle is byte-identical.
+- battle_english.bat installs it (only over the exact Russian file it was made from, MD5
+  d8afd4ff...; original saved in backup/, Build1.lst updated); battle_russian.bat undoes it.
+  Since 2026-12-12 apply.bat also runs it (battle_screen.py english) and restore.bat runs
+  battle_screen.py russian. In-game test 2026-12-12: works (user confirmed).

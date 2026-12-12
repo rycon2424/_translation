@@ -15,6 +15,11 @@ if not defined PY (
 echo Putting the English translation into the game files...
 echo.
 %PY% translate_patch.py apply
+if not errorlevel 1 (
+    echo.
+    echo Battle screen pictures:
+    %PY% battle_screen.py english
+)
 
 :end
 echo.
