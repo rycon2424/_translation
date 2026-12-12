@@ -196,6 +196,48 @@ def server_table(tables: dict[str, dict]) -> str:
                         if ru != en and not any(c in ru + en for c in "\x01\x02"))
 
 
+def compile_pattern(ru: str, en: str) -> tuple[str, str] | None:
+    """A message template from hook/server_patterns.json as (regex source, English) for the hook.
+
+    {1}, {2}... in the Russian stand for any text (a name, a number, a link); the English uses
+    the same numbers in any order. Each part is translated by the hook if it is in the table.
+    None if the two don't have the same placeholders."""
+    parts = re.split(r"\{(\d+)\}", ru)
+    order = parts[1::2]
+    if not order or len(set(order)) != len(order) or set(re.findall(r"\{(\d+)\}", en)) != set(order):
+        return None
+    src = "^"
+    for i, part in enumerate(parts):
+        src += re.sub(r"([\\^$.|?*+()\[\]{}/])", r"\\\1", part) if i % 2 == 0 else "(.+?)"
+    src += "$"
+    en2 = re.sub(r"\{(\d+)\}", lambda m: "{%d}" % (order.index(m.group(1)) + 1), en)
+    if any(c in src + en2 for c in "\x01\x02"):
+        return None
+    return src, en2
+
+
+def load_patterns() -> list[tuple[str, str, str]]:
+    """(Russian template, regex source, English) from hook/server_patterns.json, most specific first."""
+    p = HOOK_DIR / "server_patterns.json"
+    if not p.exists():
+        return []
+    out = []
+    for ru, en in json.loads(p.read_text(encoding="utf-8")).items():
+        c = compile_pattern(ru, en) if en else None
+        if c:
+            out.append((ru, *c))
+        elif en:
+            print(f"  pattern skipped (placeholders differ): {ru[:60]!r}")
+    out.sort(key=lambda x: -len(re.sub(r"\{\d+\}", "", x[0])))
+    return out
+
+
+def server_patterns() -> str:
+    """The patterns packed for the hook (placeholder @@JT_PATTERNS@@); "-" when there are none."""
+    pats = load_patterns()
+    return "\x02".join(f"{src}\x01{en}" for _, src, en in pats) if pats else "-"
+
+
 # ---------------------------------------------------------------- file builders
 def _swf_content(data: bytes) -> bytes:
     """The SWF without its compression, to compare files compressed by different tools."""
@@ -271,10 +313,14 @@ def apply() -> int:
     hook = load_hook()
     if hook:
         hook["table"] = server_table(tables)
-        tp = hashlib.md5(hook["table"].encode("utf-8")).hexdigest()
+        hook["strings"] = {hook["placeholder"]: hook["table"]}
+        if hook.get("patterns_placeholder"):
+            hook["strings"][hook["patterns_placeholder"]] = server_patterns()
+        tp = hashlib.md5("\x03".join(hook["strings"].values()).encode("utf-8")).hexdigest()
         for rec in hook["files"].values():
             rec["print"] = hashlib.md5(rec["data"] + tp.encode()).hexdigest()[:16]
-        print(f"Server-text hook: {hook['table'].count(chr(2)) + 1:,} texts in its table")
+        print(f"Server-text hook: {hook['table'].count(chr(2)) + 1:,} texts in its table"
+              + (f", {len(load_patterns())} message patterns" if hook.get("patterns_placeholder") else ""))
     backup_manifest()
     man = Manifest()
     stats = {"translated": 0, "unchanged": 0, "up to date": 0, "skipped": 0}
@@ -310,7 +356,7 @@ def apply() -> int:
             original = live  # the game's own current file (new or updated)
         try:
             if hrec and md5(original) == hrec["original_md5"]:
-                new = translate_swf(hrec["data"], {**tables[table], hook["placeholder"]: hook["table"]})
+                new = translate_swf(hrec["data"], {**tables[table], **hook["strings"]})
                 print(f"  hook  {rel}: server texts will be translated")
             else:
                 if hrec:

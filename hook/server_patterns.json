@@ -1,0 +1,23 @@
+{
+ "Начался бой \"{1}\".": "The battle \"{1}\" has begun.",
+ "Окончен бой \"{1}\".": "The battle \"{1}\" is over.",
+ "Начался бой «{1}».": "The battle \"{1}\" has begun.",
+ "Окончен бой «{1}».": "The battle \"{1}\" is over.",
+ "Нападение {1} на {2}": "Attack by {1} on {2}",
+ "Ваше постижение главы «{1}» повысилось на {2}!": "Your comprehension of the chapter \"{1}\" has increased by {2}!",
+ "Вы получили: {1}.": "You received: {1}.",
+ "Вы получили: {1}": "You received: {1}",
+ "Начался бой {1}.": "The battle {1} has begun.",
+ "Окончен бой {1}.": "The battle {1} is over.",
+ "Получено: {1} {2} шт.": "Received: {1} {2} pcs.",
+ "На {1} совершено нападение {2}.": "{2} attacked {1}.",
+ "Бой за локацию \"{1}\"": "Battle for the location \"{1}\"",
+ "<b>Идет сражение за локацию \"{1}\"!</b> {2} <b>на стороне своей фракции! [{3}-{4} уровень]</b>": "<b>A battle for the location \"{1}\" is under way!</b> {2} <b>on your faction's side! [levels {3}-{4}]</b>",
+ "<b>Фракция \"{1}\" начала захват локации \"{2}\"!</b> {3} <b> на стороне своей фракции! [{4}-{5} уровень]</b> {6}": "<b>The faction \"{1}\" has begun capturing the location \"{2}\"!</b> {3} <b> on your faction's side! [levels {4}-{5}]</b> {6}",
+ "<b>Вам удалось одолеть обоих разбойников. Обыскав их бездыханные тела, вы находите {1} {2} шт.</b>": "<b>You managed to defeat both bandits. Searching their lifeless bodies, you find {1} {2} pcs.</b>",
+ "<b>Через {1} минуты начнется Бой спутниц вашей уровневой группы. {2}</b>": "<b>The Companions' Battle for your level group starts in {1} minutes. {2}</b>",
+ "<b>Через {1} минут начнется Бой спутниц вашей уровневой группы. {2}</b>": "<b>The Companions' Battle for your level group starts in {1} minutes. {2}</b>",
+ "<b>Через {1} минуту начнется Бой спутниц вашей уровневой группы. {2}</b>": "<b>The Companions' Battle for your level group starts in {1} minute. {2}</b>",
+ "Игрок {1} победил в {2} игрока {3} и завладел трофеем {4}.": "Player {1} defeated player {3} in {2} and seized the trophy {4}.",
+ "<b>Велика щедрость духов фонтана на {1} площади! Очередной раз бросив монеты в воду, {2} получает особо {3}ценный приз</font> — {4} {5} шт!</b>": "<b>Great is the generosity of the fountain spirits on {1} Square! Tossing coins into the water once again, {2} receives an especially {3}valuable prize</font>: {4} {5} pcs!</b>"
+}

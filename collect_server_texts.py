@@ -10,6 +10,10 @@ This script reads those lines and merges them into hook/captured.json:
 It also reads the hook's backup copy in Flash local storage (jt_capture.sol: a start marker
 and the first ~15,000 characters of texts), in case the console doesn't reach Chrome.log.
 Texts that are already in hook/server_texts.json (translated) are left out.
+Chat messages written by the server (hook v10) come in as fields "_sys.<channel>" (the whole
+message, with numbers as {n}, links as [[TYPE]] and names as {w}), "_sysm.<link type>.<field>"
+(names inside links) and "_syskeys" (which fields such messages have). Translate a "_sys" text
+by adding a pattern to hook/server_patterns.json; ones a pattern already matches are left out.
 Names (nick, *name*, bare list items), chat, mail and clan texts are never logged by the hook.
 """
 from __future__ import annotations
@@ -154,6 +158,12 @@ def main() -> int:
         return 1
     captured = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
     done = json.loads(DONE.read_text(encoding="utf-8")) if DONE.exists() else {}
+    try:
+        from translate_patch import load_patterns
+        pats = [re.compile(src, re.S) for _, src, _ in load_patterns()]
+    except Exception as e:  # noqa: BLE001 - collecting must work even if this fails
+        print(f"(message patterns not read: {e})")
+        pats = []
     new = 0
     found: list[tuple[str, str]] = []
     starts = 0
@@ -186,13 +196,16 @@ def main() -> int:
     for field, text in found:
         if not text or text in done:
             continue
+        if field.startswith("_sys") and any(p.match(text) for p in pats):
+            continue
         rec = captured.get(text)
         if rec is None:
             captured[text] = {"field": field, "seen": 1}
             new += 1
         else:
             rec["seen"] += 1
-    captured = {k: v for k, v in captured.items() if k not in done}
+    captured = {k: v for k, v in captured.items() if k not in done
+                and not (v["field"].startswith("_sys") and any(p.match(k) for p in pats))}
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps(captured, ensure_ascii=False, indent=1), encoding="utf-8")
     fields: dict[str, int] = {}

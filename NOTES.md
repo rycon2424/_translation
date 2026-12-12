@@ -123,3 +123,14 @@ only, nothing that touches gameplay, and keep restore.bat ready.
   d8afd4ff...; original saved in backup/, Build1.lst updated); battle_russian.bat undoes it.
   Since 2026-12-12 apply.bat also runs it (battle_screen.py english) and restore.bat runs
   battle_screen.py russian. In-game test 2026-12-12: works (user confirmed).
+
+## Server chat messages (requested 2026-12-12)
+System lines in the chat (fight started/ended, chapter progress, "Вы получили: ...") stayed
+Russian: they come over the chat socket, which the hook did not cover. Hook v10 covers
+HandlerSocket and translates server-written chat messages by table + patterns
+(hook/server_patterns.json); player chat is never touched or logged. Details in
+SERVER_TEXTS.md ("Chat messages from the server"). First patterns are guesses from the user's
+screenshot; the next play session's log (`_sys.*`, `_syskeys`) shows the real format.
+In-game test 2026-12-12: works (log came in). Round 1 translated: 21 message patterns +
+205 server texts. Hook v11 fixes name logging (see SERVER_TEXTS.md). Next: apply.bat, play, collect.
+
